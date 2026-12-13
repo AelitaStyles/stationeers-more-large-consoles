@@ -1,0 +1,41 @@
+# Build outputs
+bin/
+obj/
+
+# Auto-generated version file
+VersionInfo.g.cs
+
+# Game-derived art assets, Blender sources, and Unity AssetBundles (not redistributed in source control)
+Assets/*
+!Assets/README.md
+
+# NuGet
+packages/
+*.nupkg
+*.snupkg
+
+# IDE & editor files
+.vs/
+.idea/
+.vscode/
+*.user
+*.suo
+*.sln.docstates
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Python bytecode
+__pycache__/
+*.pyc
+
+# Unity metadata
+*.meta
+
+# Blender backups
+*.blend1
+*.blend2

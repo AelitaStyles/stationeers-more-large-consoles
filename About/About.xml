@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ModMetadata
+	xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+>
+	<ModID />
+	<Name>More Large Consoles</Name>
+	<Author>Snowy</Author>
+	<Version>1.0.0</Version>
+	<Description>[h1]More Large Consoles[/h1]
+
+		Adds 1x2 (wide) and 2x1 (tall) consoles to Stationeers. Inspired by WIKUS's [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3408132778]Large Consoles[/url] mod; I wanted 1x2 and 2x1 sizes for [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3847450807]Signage[/url], so I built this to extend on their work.
+
+		[h2]Features[/h2]
+		[list]
+		[*][b]Console 1x2 &amp; Console 2x1:[/b] Wide and tall console variants built from the standard Kit (Console). Paintable like regular consoles.
+		[*][b]Signage:[/b] Works out of the box with all [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3847450807]Signage[/url] circuitboards (Sign, Picture, Infopoint, Local Map, Transit Map, Train Timetable).
+		[/list]
+
+		[h2]Compatibility[/h2]
+		Requires modded circuitboards built for custom screen sizes; vanilla circuitboards are not supported unless you use a mod that updates them (such as Delightful Diegetics).
+
+		[h2]Optional Mod Support[/h2]
+		[list]
+		[*][b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3408132778]Large Consoles[/url][/b] (by WIKUS): By default, merges the 2x2 and 3x3 consoles into Kit (Console) alongside 1x2 and 2x1. Can be switched in the config to put 1x2 and 2x1 into Kit (Large Console) instead.
+		[*][b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3847450807]Signage[/url]:[/b] All Signage circuitboards fill the wider and taller screens cleanly.
+		[*][b]Delightful Diegetics:[/b] Updates vanilla circuitboards to work on 1x2 and 2x1 consoles.
+		[/list]
+
+		[h2]Configuration[/h2]
+		Kit merge behaviour with Large Consoles can be changed in StationeersLaunchPad's mod config menu (restart required).
+
+		[h2]Requirements[/h2]
+		Requires [url=https://github.com/StationeersLaunchPad/StationeersLaunchPad]StationeersLaunchPad[/url] (and BepInEx). Subscribing on Steam alone will not load this mod.
+
+		[h2]Bug Reports &amp; Contributions[/h2]
+		Source code, bug reports, and pull requests are welcome on [url=https://github.com/AelitaStyles/stationeers-more-large-consoles]GitHub[/url].
+
+		[b]AI Disclosure:[/b] Designed and tested by me with human-made assets; AI is only used for C# coding assistance and every line is reviewed. If it breaks, yell at me and I'll fix it.
+	</Description>
+	<ChangeLog>
+		[h3]Version 1.0.0:[/h3]
+		[list]
+		[*]Initial release
+		[/list]
+	</ChangeLog>
+	<Tags>
+		<Tag>Mod</Tag>
+	</Tags>
+	<Dependencies />
+	<LoadBefore />
+	<LoadAfter />
+</ModMetadata>

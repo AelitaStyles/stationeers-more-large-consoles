@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+  Copyright (c) 2026 Aelita Styles
+  Based on stationeers-example-mod by aproposmath (https://github.com/aproposmath/stationeers-example-mod)
+  SPDX-License-Identifier: MIT
+-->
+<Project Sdk="Microsoft.NET.Sdk">
+	<Import Project="MoreLargeConsoles.props" />
+	<Import Project="Template/Template.props" />
+	<Import Project="Template/FindStationeers.props" />
+	<PropertyGroup>
+		<StationeersModKitDir Condition="'$(StationeersModKitDir)' == ''">../stationeers-modkit</StationeersModKitDir>
+		<StationeersPrefabKitDir Condition="'$(StationeersPrefabKitDir)' == ''">../stationeers-prefabkit</StationeersPrefabKitDir>
+	</PropertyGroup>
+	<Import Project="$(StationeersModKitDir)/StationeersModKit.props" Condition="Exists('$(StationeersModKitDir)/StationeersModKit.props')" />
+	<Import Project="$(StationeersPrefabKitDir)/StationeersPrefabKit.props" Condition="Exists('$(StationeersPrefabKitDir)/StationeersPrefabKit.props')" />
+	<PropertyGroup>
+		<!-- Krafs.Publicizer and MonoMod.Utils both define IgnoresAccessChecksToAttribute. -->
+		<NoWarn>$(NoWarn);CS0436</NoWarn>
+	</PropertyGroup>
+	<ItemGroup Condition="Exists('Assets/morelargeconsoles.assets')">
+		<EmbeddedResource Include="Assets/morelargeconsoles.assets" LogicalName="MoreLargeConsoles.Assets.morelargeconsoles.assets" />
+	</ItemGroup>
+</Project>
