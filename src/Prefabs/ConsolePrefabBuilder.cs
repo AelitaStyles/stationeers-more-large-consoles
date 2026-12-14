@@ -9,7 +9,6 @@ using MoreLargeConsoles.Consoles;
 using Stationeers.PrefabKit;
 using UnityEngine;
 using ConsoleStructure = Assets.Scripts.Objects.Electrical.Console;
-using Object = UnityEngine.Object;
 
 namespace MoreLargeConsoles.Prefabs;
 
@@ -263,8 +262,7 @@ public static class ConsolePrefabBuilder {
 			console.Thumbnails = new[] { source.Thumbnail };
 		}
 
-		Prefab.RegisterExisting(console);
-		PrefabRegistryHelper.RegisterSourcePrefab(console);
+		PrefabRegistryHelper.RegisterStructurePrefab(console);
 		return console;
 	}
 

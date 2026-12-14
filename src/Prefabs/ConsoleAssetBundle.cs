@@ -15,22 +15,16 @@ internal static class ConsoleAssetBundle {
 	private const string BundleFileName = "morelargeconsoles.assets";
 	private const string EmbeddedBundleResource = "MoreLargeConsoles.Assets." + BundleFileName;
 
-	private static AssetBundle _cachedBundle;
+	private static readonly EmbeddedBundleHandle Handle = new(
+		Assembly.GetExecutingAssembly(),
+		BundleFileName,
+		EmbeddedBundleResource
+	);
 
 	/// <summary>
 	/// Returns the loaded AssetBundle, loading from the embedded assembly resource once.
 	/// </summary>
-	public static AssetBundle Load() {
-		if (_cachedBundle != null) {
-			return _cachedBundle;
-		}
-		_cachedBundle = EmbeddedBundleLoader.LoadEmbedded(
-			Assembly.GetExecutingAssembly(),
-			BundleFileName,
-			EmbeddedBundleResource
-		);
-		return _cachedBundle;
-	}
+	public static AssetBundle Load() => Handle.Load();
 
 	/// <summary>
 	/// Finds a model prefab in <paramref name="bundle"/> by name and returns its first <see cref="Mesh"/>.
@@ -47,10 +41,5 @@ internal static class ConsoleAssetBundle {
 	/// <summary>
 	/// Unloads the cached AssetBundle on plugin teardown.
 	/// </summary>
-	internal static void Shutdown() {
-		if (_cachedBundle != null) {
-			_cachedBundle.Unload(false);
-			_cachedBundle = null;
-		}
-	}
+	internal static void Shutdown() => Handle.Unload(unloadAllLoadedObjects: false);
 }

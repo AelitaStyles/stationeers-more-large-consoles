@@ -7,10 +7,11 @@ using BepInEx;
 using BepInEx.Logging;
 using HarmonyLib;
 using LaunchPadBooster;
+using LaunchPadBooster.Networking;
 using MoreLargeConsoles.Config;
 using MoreLargeConsoles.Prefabs;
 using Stationeers.ModKit;
-using Stationeers.ModKit.Networking;
+using Stationeers.PrefabKit;
 using StationeersMods.Interface;
 
 namespace MoreLargeConsoles;
@@ -56,12 +57,13 @@ public sealed class MoreLargeConsolesPlugin : BaseUnityPlugin {
 
 			BoosterMod = new Mod(PluginGuid, PluginVersion);
 			BoosterMod.Networking.Required = true;
-			BoosterMod.Networking.VersionValidator = new MajorMinorVersionValidator(PluginVersion);
+			BoosterMod.Networking.VersionValidator = VersionValidators.SameMinor(BoosterMod);
 
 			Lifecycle.Clear();
 			Lifecycle.OnPrefabsLoaded(ConsolePrefabBuilder.RegisterAll);
 			Lifecycle.OnClearPrefabs(ConsolePrefabBuilder.Reset);
 			Lifecycle.OnShutdown(ConsolePrefabBuilder.Reset);
+			Lifecycle.OnShutdown(PrefabLocalization.Reset);
 			Lifecycle.OnShutdown(ConsoleAssetBundle.Shutdown);
 
 			HarmonyInstance = new Harmony(PluginGuid);

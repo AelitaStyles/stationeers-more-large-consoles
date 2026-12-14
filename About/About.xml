@@ -14,7 +14,7 @@
 		[h2]Features[/h2]
 		[list]
 		[*][b]Console 1x2 &amp; Console 2x1:[/b] Wide and tall console variants built from the standard Kit (Console). Paintable like regular consoles.
-		[*][b]Signage:[/b] Works out of the box with all [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3847450807]Signage[/url] circuitboards (Sign, Picture, Infopoint, Local Map, Transit Map, Train Timetable).
+		[*][b]Signage:[/b] Works with all [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3847450807]Signage[/url] circuitboards (Sign, Picture, Infopoint, Local Map, Transit Map, Train Timetable).
 		[/list]
 
 		[h2]Compatibility[/h2]
@@ -44,6 +44,7 @@
 		[*]Initial release
 		[/list]
 	</ChangeLog>
+	<WorkshopHandle>3856386266</WorkshopHandle>
 	<Tags>
 		<Tag>Mod</Tag>
 	</Tags>
