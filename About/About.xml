@@ -18,13 +18,13 @@
 		[/list]
 
 		[h2]Compatibility[/h2]
-		Requires modded circuitboards built for custom screen sizes; vanilla circuitboards are not supported unless you use a mod that updates them (such as Delightful Diegetics).
+		Requires modded circuitboards built for custom screen sizes; vanilla circuitboards are not supported unless you use a mod that updates them (such as [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3856485820]Delightful Diegetics[/url]).
 
 		[h2]Optional Mod Support[/h2]
 		[list]
 		[*][b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3408132778]Large Consoles[/url][/b] (by WIKUS): By default, merges the 2x2 and 3x3 consoles into Kit (Console) alongside 1x2 and 2x1. Can be switched in the config to put 1x2 and 2x1 into Kit (Large Console) instead.
 		[*][b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3847450807]Signage[/url]:[/b] All Signage circuitboards fill the wider and taller screens cleanly.
-		[*][b]Delightful Diegetics:[/b] Updates vanilla circuitboards to work on 1x2 and 2x1 consoles.
+		[*][b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3856485820]Delightful Diegetics[/url]:[/b] Updates vanilla circuitboards to work on 1x2 and 2x1 consoles.
 		[/list]
 
 		[h2]Configuration[/h2]
