@@ -54,19 +54,18 @@ public static class ConsolePrefabBuilder {
 			return;
 		}
 
-		AssetBundle bundle = ConsoleAssetBundle.Load();
-		if (bundle == null) {
-			MoreLargeConsolesPlugin.Log?.LogError("Failed to load embedded morelargeconsoles.assets bundle; skipping Console variants.");
+		if (!ConsoleAssetBundle.HasModels()) {
+			MoreLargeConsolesPlugin.Log?.LogError("Embedded console .glb models not found; skipping Console variants.");
 			return;
 		}
 
 		_registered = true;
 
 		try {
-			Mesh body1x2 = ConsoleAssetBundle.LoadMesh(bundle, "Console1x2", "Console1x2.fbx");
-			Mesh glass1x2 = ConsoleAssetBundle.LoadMesh(bundle, "Glass1x2", "Glass1x2.fbx");
-			Mesh body2x1 = ConsoleAssetBundle.LoadMesh(bundle, "Console2x1", "Console2x1.fbx");
-			Mesh glass2x1 = ConsoleAssetBundle.LoadMesh(bundle, "Glass2x1", "Glass2x1.fbx");
+			Mesh body1x2 = ConsoleAssetBundle.LoadMesh("Console1x2");
+			Mesh glass1x2 = ConsoleAssetBundle.LoadMesh("Glass1x2");
+			Mesh body2x1 = ConsoleAssetBundle.LoadMesh("Console2x1");
+			Mesh glass2x1 = ConsoleAssetBundle.LoadMesh("Glass2x1");
 
 			_console1x2 = BuildVariant(baseConsole, Console1x2Name, "Console 1x2", body1x2, glass1x2);
 			_console2x1 = BuildVariant(baseConsole, Console2x1Name, "Console 2x1", body2x1, glass2x1);

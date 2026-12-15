@@ -22,7 +22,8 @@
 		<!-- Krafs.Publicizer and MonoMod.Utils both define IgnoresAccessChecksToAttribute. -->
 		<NoWarn>$(NoWarn);CS0436</NoWarn>
 	</PropertyGroup>
-	<ItemGroup Condition="Exists('Assets/morelargeconsoles.assets')">
-		<EmbeddedResource Include="Assets/morelargeconsoles.assets" LogicalName="MoreLargeConsoles.Assets.morelargeconsoles.assets" />
+	<ItemGroup>
+		<EmbeddedResource Include="Assets/Build/**/*.glb.gz;Assets/Build/**/*.glb;Assets/Build/**/*.dds.gz;Assets/Build/**/*.dds;Assets/Build/**/*.png;Assets/Build/**/*.wav"
+		                  LogicalName="$(AssemblyName).Assets.%(RecursiveDir)%(Filename)%(Extension)" />
 	</ItemGroup>
 </Project>
