@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: MIT
 
 using System;
-using System.Collections.Generic;
 using Assets.Scripts.Objects;
 using MoreLargeConsoles.Compat;
 using MoreLargeConsoles.Consoles;
+using Stationeers.ModKit;
 using Stationeers.PrefabKit;
 using UnityEngine;
 using ConsoleStructure = Assets.Scripts.Objects.Electrical.Console;
@@ -54,7 +54,7 @@ public static class ConsolePrefabBuilder {
 			return;
 		}
 
-		if (!ConsoleAssetBundle.HasModels()) {
+		if (!ConsoleAssets.HasModels()) {
 			MoreLargeConsolesPlugin.Log?.LogError("Embedded console .glb models not found; skipping Console variants.");
 			return;
 		}
@@ -62,10 +62,10 @@ public static class ConsolePrefabBuilder {
 		_registered = true;
 
 		try {
-			Mesh body1x2 = ConsoleAssetBundle.LoadMesh("Console1x2");
-			Mesh glass1x2 = ConsoleAssetBundle.LoadMesh("Glass1x2");
-			Mesh body2x1 = ConsoleAssetBundle.LoadMesh("Console2x1");
-			Mesh glass2x1 = ConsoleAssetBundle.LoadMesh("Glass2x1");
+			Mesh body1x2 = ConsoleAssets.LoadMesh("Console1x2");
+			Mesh glass1x2 = ConsoleAssets.LoadMesh("Glass1x2");
+			Mesh body2x1 = ConsoleAssets.LoadMesh("Console2x1");
+			Mesh glass2x1 = ConsoleAssets.LoadMesh("Glass2x1");
 
 			_console1x2 = BuildVariant(baseConsole, Console1x2Name, "Console 1x2", body1x2, glass1x2);
 			_console2x1 = BuildVariant(baseConsole, Console2x1Name, "Console 2x1", body2x1, glass2x1);
@@ -87,6 +87,10 @@ public static class ConsolePrefabBuilder {
 		PrefabCloneHelper.Reset();
 	}
 
+	/// <summary>
+	/// Clones <paramref name="source"/>, swaps in the variant's body and glass meshes, fits colliders
+	/// and screen layout to the new bezel dimensions, and registers the resulting structure prefab.
+	/// </summary>
 	private static ConsoleStructure BuildVariant(
 		ConsoleStructure source,
 		string prefabName,
@@ -109,166 +113,36 @@ public static class ConsolePrefabBuilder {
 			prefabName,
 			clone => {
 				clone.CustomName = displayName;
-				if (clone.gameObject.GetComponent<BadSignalOverlay>() == null) {
-					clone.gameObject.AddComponent<BadSignalOverlay>();
-				}
+				ComponentLookup.GetOrAdd<BadSignalOverlay>(clone);
 			}
 		);
 		if (console == null) {
 			return null;
 		}
-		GameObject go = console.gameObject;
+
 		PrefabLocalization.RegisterThing(console.PrefabHash, displayName);
-
-		// Capture vanilla body/glass bounds before swapping meshes so child offsets and screen scaling stay exact.
-		MeshFilter bodyMf = go.GetComponent<MeshFilter>();
-		Bounds origBodyBounds = bodyMf != null && bodyMf.sharedMesh != null
-			? bodyMf.sharedMesh.bounds
-			: new Bounds(Vector3.zero, new Vector3(0.4164f, 0.4621f, 0.2509f));
-		if (bodyMf != null) {
-			bodyMf.sharedMesh = bodyMesh;
-		}
-
-		Transform glassTf = go.transform.Find("Glass");
-		MeshFilter glassMf = glassTf != null ? glassTf.GetComponent<MeshFilter>() : null;
-		if (glassMf != null) {
-			glassMf.sharedMesh = glassMesh;
-		}
-
-		Bounds newBodyBounds = bodyMesh.bounds;
-		Bounds newGlassBounds = glassMesh.bounds;
-
-		// Exclude the bottom power/data stub (below y = -0.211) equally on both vanilla and custom body bounds
-		// so bezel centre and size deltas are exact (+0.50 m along the extended axis, 0 along the other).
-		Bounds origBezelBounds = ClampBottomStub(origBodyBounds);
-		Bounds newBezelBounds = ClampBottomStub(newBodyBounds);
-
-		// Keep the power switch flush with the outer -X bezel when the console widens along -X.
-		Transform switchTf = go.transform.Find("SwitchOnOff");
-		if (switchTf != null) {
-			float minXDelta = newBodyBounds.min.x - origBodyBounds.min.x;
-			if (Mathf.Abs(minXDelta) > 0.001f) {
-				Vector3 pos = switchTf.localPosition;
-				switchTf.localPosition = new Vector3(pos.x + minXDelta, pos.y, pos.z);
-			}
-		}
-
-		// Fit the root collider X/Y to the new bezel bounds while preserving vanilla Z depth (stopping at
-		// max.z = 0.182 behind BoxColliderSlot1Trigger's front at 0.189 so raycasts hit the circuitboard slot).
-		BoxCollider rootCol = go.GetComponent<BoxCollider>();
-		Vector3 origColCenter = rootCol != null ? rootCol.center : new Vector3(0f, 0.0007f, 0.0646f);
-		Vector3 origColSize = rootCol != null ? rootCol.size : new Vector3(0.4161f, 0.4239f, 0.2348f);
-
-		Bounds colliderBounds = new();
-		Vector3 colMin = new(
-			newBezelBounds.min.x,
-			newBezelBounds.min.y,
-			origColCenter.z - origColSize.z * 0.5f
-		);
-		Vector3 colMax = new(
-			newBezelBounds.max.x,
-			newBezelBounds.max.y,
-			origColCenter.z + origColSize.z * 0.5f
-		);
-		colliderBounds.SetMinMax(colMin, colMax);
-
-		if (rootCol != null) {
-			rootCol.center = colliderBounds.center;
-			rootCol.size = colliderBounds.size;
-		}
-		console.Bounds = colliderBounds;
-		console.CachePrefabBounds();
-
-		// Shift ComputerScreen by the exact bezel centre delta and add the extra physical width/height in
-		// virtual pixels so the vanilla 2.1 cm bezel margin stays identical on all four edges.
-		if (glassTf != null) {
-			Transform screenTf = glassTf.Find("ComputerScreen");
-			if (screenTf != null) {
-				Vector3 screenPos = screenTf.localPosition;
-				Vector3 centerDelta = newBezelBounds.center - origBezelBounds.center;
-				screenTf.localPosition = new Vector3(
-					screenPos.x + centerDelta.x,
-					screenPos.y + centerDelta.y,
-					screenPos.z
-				);
-
-				if (screenTf is RectTransform screenRt) {
-					float sx = Mathf.Abs(screenTf.localScale.x) > 1e-6f ? Mathf.Abs(screenTf.localScale.x) : 0.0008134f;
-					float sy = Mathf.Abs(screenTf.localScale.y) > 1e-6f ? Mathf.Abs(screenTf.localScale.y) : 0.0008134f;
-					Vector3 sizeDeltaMetres = newBezelBounds.size - origBezelBounds.size;
-					Vector2 origSize = screenRt.sizeDelta;
-					screenRt.sizeDelta = new Vector2(
-						Mathf.Max(origSize.x, origSize.x + sizeDeltaMetres.x / sx),
-						Mathf.Max(origSize.y, origSize.y + sizeDeltaMetres.y / sy)
-					);
-				}
-			}
-
-			BoxCollider glassCol = glassTf.GetComponent<BoxCollider>();
-			if (glassCol != null) {
-				glassCol.center = newGlassBounds.center;
-				glassCol.size = new Vector3(
-					Mathf.Max(newGlassBounds.size.x, 0.02f),
-					Mathf.Max(newGlassBounds.size.y, 0.02f),
-					Mathf.Max(glassCol.size.z, 0.02f)
-				);
-			}
-		}
+		ConsoleVariantLayout.Apply(console, bodyMesh, glassMesh);
 
 		// Rebind OpenEnds explicitly to the cloned console and its power/data trigger so cables always connect.
 		if (!PrefabRegistryHelper.RebindOpenEnd(console, source, "SphereColliderPowerDataConnectionTrigger")) {
 			MoreLargeConsolesPlugin.Log?.LogWarning($"{console.PrefabName}: missing SphereColliderPowerDataConnectionTrigger child.");
 		}
 
-		// Switch off vanilla GPU batch DrawData so Unity renders our swapped body/glass MeshRenderers directly,
-		// while preserving BuildStates.LinkedGameObjects (Glass) and regenerating the placement wireframe.
-		MeshRenderer bodyMr = go.GetComponent<MeshRenderer>();
-		if (bodyMr != null) {
-			bodyMr.enabled = true;
-		}
-		PrefabRegistryHelper.ClearVanillaBuildStateVisuals(
-			console,
-			bodyMr,
-			preserveLinkedObjects: true,
-			visualizerOnAllStates: true,
-			clearBlueprint: true
-		);
-
-		MeshRenderer[] allRenderers = go.GetComponentsInChildren<MeshRenderer>(true);
-		PrefabRegistryHelper.RebuildThingRenderers(console, allRenderers);
-		PrefabRegistryHelper.EnsureRendererPropertyDictionaries(console);
-
-		// Bind BuildStates[0] (frame) and BuildStates[1] (glass) to the rebuilt ThingRenderers so
-		// Structure.UpdateStateVisualizer toggles Glass, Colliders, and Interactables across build states.
-		MeshRenderer glassMr = glassTf != null ? glassTf.GetComponent<MeshRenderer>() : null;
-		PrefabRegistryHelper.BindBuildStateRenderers(console, bodyMr, glassMr);
-		if (glassTf != null && console.BuildStates != null && console.BuildStates.Count > 1 && console.BuildStates[1] != null) {
-			console.BuildStates[1].LinkedGameObjects ??= new List<GameObject>();
-			if (!console.BuildStates[1].LinkedGameObjects.Contains(glassTf.gameObject)) {
-				console.BuildStates[1].LinkedGameObjects.Add(glassTf.gameObject);
-			}
-		}
-
-		Sprite thumb = PrefabThumbnailRenderer.AssignRenderedThumbnail(
-			console,
-			padRatio: 0.08f,
-			renderSize: 256,
-			softShadows: false,
-			ambientLight: new Color(0.24f, 0.25f, 0.28f)
-		);
-		if (thumb == null && !PrefabRegistryHelper.IsHeadless && source.Thumbnail != null) {
-			console.Thumbnail = source.Thumbnail;
-			console.Thumbnails = new[] { source.Thumbnail };
-		}
+		AssignThumbnail(console, source);
 
 		PrefabRegistryHelper.RegisterStructurePrefab(console);
 		return console;
 	}
 
-	private static Bounds ClampBottomStub(Bounds bodyBounds) {
-		Bounds clamped = new();
-		Vector3 min = new(bodyBounds.min.x, Mathf.Max(bodyBounds.min.y, -0.211f), bodyBounds.min.z);
-		clamped.SetMinMax(min, bodyBounds.max);
-		return clamped;
+	/// <summary>Renders an inventory thumbnail for <paramref name="console"/>, falling back to <paramref name="source"/>'s icon.</summary>
+	private static void AssignThumbnail(ConsoleStructure console, ConsoleStructure source) {
+		PrefabThumbnailRenderer.AssignRenderedThumbnail(
+			console,
+			padRatio: 0.08f,
+			renderSize: 256,
+			softShadows: false,
+			ambientLight: new Color(0.24f, 0.25f, 0.28f),
+			fallbackSource: source
+		);
 	}
 }

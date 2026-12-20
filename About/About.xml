@@ -6,7 +6,7 @@
 	<ModID />
 	<Name>More Large Consoles</Name>
 	<Author>Snowy</Author>
-	<Version>1.0.0</Version>
+	<Version>1.1.0</Version>
 	<Description>[h1]More Large Consoles[/h1]
 
 		Adds 1x2 (wide) and 2x1 (tall) consoles to Stationeers. Inspired by WIKUS's [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3408132778]Large Consoles[/url] mod; I wanted 1x2 and 2x1 sizes for [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3847450807]Signage[/url], so I built this to extend on their work.
@@ -39,6 +39,11 @@
 		[b]AI Disclosure:[/b] Designed and tested by me with human-made assets; AI is only used for C# coding assistance and every line is reviewed. If it breaks, yell at me and I'll fix it.
 	</Description>
 	<ChangeLog>
+		[h3]Version 1.1.0:[/h3]
+		[list]
+		[*]Minor backend changes
+		[/list]
+
 		[h3]Version 1.0.0:[/h3]
 		[list]
 		[*]Initial release

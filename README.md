@@ -12,7 +12,7 @@ Builds `Release` and replaces `MoreLargeConsoles.dll` atomically (`.tmp` + `mv -
 
 ## Assets
 
-All files in `Assets/` except [Assets/README.md](Assets/README.md) are gitignored. When present, `Assets/morelargeconsoles.assets` embeds into `MoreLargeConsoles.dll`.
+All files in `Assets/` except [Assets/README.md](Assets/README.md) are gitignored. Run `./build.sh --assets` to convert `Assets/Source/` into `Assets/Build/` (`.glb.gz`/`.glb`, `.dds.gz`/`.dds`/`.png`); files under `Assets/Build/` auto-embed into `MoreLargeConsoles.dll` and load via `EmbeddedAssetPack`.
 
 ## Contributing
 

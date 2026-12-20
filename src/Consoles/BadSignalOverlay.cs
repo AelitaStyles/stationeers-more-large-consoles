@@ -46,10 +46,16 @@ internal sealed class BadSignalOverlay : MonoBehaviour {
 	private Vector2 _velocity;
 	private bool _positionInitialised;
 
+	/// <summary>Caches the parent console component and disables updates on headless servers.</summary>
 	private void Awake() {
+		if (GameManager.IsBatchMode) {
+			enabled = false;
+			return;
+		}
 		_console = GetComponent<ConsoleStructure>();
 	}
 
+	/// <summary>Destroys the runtime overlay object when the console is torn down.</summary>
 	private void OnDestroy() {
 		if (_overlayRoot != null) {
 			Destroy(_overlayRoot);
@@ -57,6 +63,7 @@ internal sealed class BadSignalOverlay : MonoBehaviour {
 		}
 	}
 
+	/// <summary>Toggles the overlay based on inserted motherboard support and animates the OSD while visible.</summary>
 	private void Update() {
 		if (GameManager.IsBatchMode || _console == null) {
 			return;
@@ -69,42 +76,63 @@ internal sealed class BadSignalOverlay : MonoBehaviour {
 			return;
 		}
 
-		bool boardChanged = board != _lastBoard;
-		// Stop polling once the current board is confirmed supported; only recheck while unsupported
-		// in case a modded board mounts its ScreenViewportScaler a frame after insertion.
-		if (boardChanged || (!_lastBoardSupported && Time.unscaledTime >= _nextSupportCheckTime)) {
-			_lastBoard = board;
-			_lastBoardSupported = HasUiKitScaler(board, _console.Screen);
-			_nextSupportCheckTime = Time.unscaledTime + SupportRecheckIntervalSeconds;
-		}
-
+		RefreshBoardSupport(board);
 		if (_lastBoardSupported) {
 			SetOverlayActive(false);
 			return;
 		}
 
+		ShowAndAnimateOverlay();
+	}
+
+	/// <summary>
+	/// Re-evaluates whether <paramref name="board"/> mounts a <c>ScreenViewportScaler</c>.
+	/// Stops polling once confirmed supported; rechecks periodically while unsupported in case
+	/// a modded board mounts its scaler a frame after insertion.
+	/// </summary>
+	private void RefreshBoardSupport(Motherboard board) {
+		bool shouldCheck = board != _lastBoard
+			|| (!_lastBoardSupported && Time.unscaledTime >= _nextSupportCheckTime);
+		if (!shouldCheck) {
+			return;
+		}
+
+		_lastBoard = board;
+		_lastBoardSupported = HasUiKitScaler(board, _console.Screen);
+		_nextSupportCheckTime = Time.unscaledTime + SupportRecheckIntervalSeconds;
+	}
+
+	/// <summary>Ensures the overlay is built, visible, ordered on top, and animated when in camera view.</summary>
+	private void ShowAndAnimateOverlay() {
 		EnsureOverlayBuilt();
 		if (_overlayRoot == null || _osdBox == null || _screenRect == null) {
 			return;
 		}
 
 		SetOverlayActive(true);
-		Transform overlayParent = _overlayRoot.transform.parent;
-		if (overlayParent != null && _overlayRoot.transform.GetSiblingIndex() != overlayParent.childCount - 1) {
-			_overlayRoot.transform.SetAsLastSibling();
-		}
+		BringOverlayToFront();
 
 		if (_console.IsVisibleToCamera(MaxAnimateDistance)) {
 			StepBounce(Time.deltaTime);
 		}
 	}
 
+	/// <summary>Keeps the overlay as the last sibling under the console screen so it renders on top.</summary>
+	private void BringOverlayToFront() {
+		Transform overlayParent = _overlayRoot.transform.parent;
+		if (overlayParent != null && _overlayRoot.transform.GetSiblingIndex() != overlayParent.childCount - 1) {
+			_overlayRoot.transform.SetAsLastSibling();
+		}
+	}
+
+	/// <summary>Activates or deactivates the overlay root without redundant Unity state flips.</summary>
 	private void SetOverlayActive(bool active) {
 		if (_overlayRoot != null && _overlayRoot.activeSelf != active) {
 			_overlayRoot.SetActive(active);
 		}
 	}
 
+	/// <summary>Advances the bouncing OSD box within the console screen's padded bounds.</summary>
 	private void StepBounce(float dt) {
 		if (dt <= 0f || dt > 0.25f) {
 			return;
@@ -146,6 +174,7 @@ internal sealed class BadSignalOverlay : MonoBehaviour {
 		_osdBox.anchoredPosition = _boxPos;
 	}
 
+	/// <summary>Lazily builds the backdrop and floating VGA-style OSD box under the console screen.</summary>
 	private void EnsureOverlayBuilt() {
 		if (_overlayRoot != null || _console == null || _console.Screen == null) {
 			return;
@@ -200,6 +229,7 @@ internal sealed class BadSignalOverlay : MonoBehaviour {
 		_overlayRoot.SetActive(false);
 	}
 
+	/// <summary>Creates a single-line non-raycasted TextMeshPro label parented to <paramref name="parent"/>.</summary>
 	private static TextMeshProUGUI CreateText(
 		Transform parent,
 		string name,
@@ -222,6 +252,7 @@ internal sealed class BadSignalOverlay : MonoBehaviour {
 		return tmp;
 	}
 
+	/// <summary>Stretches a <see cref="RectTransform"/> across its parent with optional edge insets.</summary>
 	private static void StretchRect(RectTransform rt, float left, float bottom, float right, float top) {
 		rt.anchorMin = Vector2.zero;
 		rt.anchorMax = Vector2.one;
@@ -245,6 +276,7 @@ internal sealed class BadSignalOverlay : MonoBehaviour {
 		return screenRoot != null && ContainsScaler(screenRoot);
 	}
 
+	/// <summary>Returns <c>true</c> if any behaviour under <paramref name="root"/> is a <c>ScreenViewportScaler</c>.</summary>
 	private static bool ContainsScaler(GameObject root) {
 		s_behaviourBuffer.Clear();
 		try {

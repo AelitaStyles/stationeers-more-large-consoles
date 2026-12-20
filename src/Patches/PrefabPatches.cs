@@ -9,6 +9,7 @@ using Assets.Scripts.Util;
 using HarmonyLib;
 using MoreLargeConsoles.Compat;
 using MoreLargeConsoles.Prefabs;
+using Stationeers.PrefabKit;
 
 namespace MoreLargeConsoles.Patches;
 
@@ -18,20 +19,16 @@ namespace MoreLargeConsoles.Patches;
 /// </summary>
 [HarmonyPatch]
 internal static class PrefabPatches {
-	[HarmonyPrefix]
-	[HarmonyPatch(typeof(InputPrefabs), nameof(InputPrefabs.PopulateList))]
-	private static void InputPrefabsPopulatePrefix() => ConsolePrefabBuilder.RegisterAll();
-
-	[HarmonyPrefix]
-	[HarmonyPatch(typeof(Stationpedia), nameof(Stationpedia.Initialize))]
-	private static void StationpediaInitializePrefix() => ConsolePrefabBuilder.RegisterAll();
-
+	/// <summary>Strips the retired <c>ItemKitLargeConsole</c> recipe before a fabricator rebuilds its recipe list.</summary>
 	[HarmonyPrefix]
 	[HarmonyPatch(typeof(DynamicThingRecipeComparable), nameof(DynamicThingRecipeComparable.GenerateRecipieList))]
 	private static void GenerateRecipieListPrefix(DynamicThingRecipeComparable __instance) {
-		LargeConsoleCompat.StripRecipeFromComparable(__instance);
+		if (LargeConsoleCompat.ShouldSuppressLargeKit) {
+			PrefabKitRetirer.StripRecipeFromComparable(__instance, LargeConsoleCompat.KitLargeConsoleName);
+		}
 	}
 
+	/// <summary>Suppresses the retired <c>ItemKitLargeConsole</c> from the Creative Spawn Menu when merged.</summary>
 	[HarmonyPrefix]
 	[HarmonyPatch(typeof(ImguiCreativeSpawnMenu), nameof(ImguiCreativeSpawnMenu.AddDynamicItem))]
 	private static bool AddDynamicItemPrefix(ICreativeSpawnable spawnable) {

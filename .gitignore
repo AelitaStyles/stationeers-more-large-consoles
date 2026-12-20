@@ -5,7 +5,7 @@ obj/
 # Auto-generated version file
 VersionInfo.g.cs
 
-# Game-derived art assets, Blender sources, and Unity AssetBundles (not redistributed in source control)
+# Game-derived art assets and Blender sources (not redistributed in source control)
 Assets/*
 !Assets/README.md
 

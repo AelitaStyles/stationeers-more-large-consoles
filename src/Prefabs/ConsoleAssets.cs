@@ -10,7 +10,7 @@ namespace MoreLargeConsoles.Prefabs;
 /// <summary>
 /// Loads and caches the embedded More Large Consoles <c>.glb</c> meshes via <see cref="EmbeddedAssetPack"/>.
 /// </summary>
-internal static class ConsoleAssetBundle {
+internal static class ConsoleAssets {
 	private static readonly EmbeddedAssetPack AssetPack = new(
 		Assembly.GetExecutingAssembly(),
 		"MoreLargeConsoles.Assets."
