@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: MIT
 
 using System;
-using System.Globalization;
 using BepInEx;
 using BepInEx.Logging;
 using HarmonyLib;
@@ -39,11 +38,14 @@ public sealed class MoreLargeConsolesPlugin : BaseUnityPlugin {
 
 	/// <summary>BepInEx log source bound during <see cref="Awake"/>.</summary>
 	internal static ManualLogSource Log { get; private set; }
+
 	/// <summary>LaunchPadBooster mod handle declaring multiplayer requirements.</summary>
 	internal static Mod BoosterMod { get; private set; }
+
 	/// <summary>Harmony instance owning this mod's patches.</summary>
 	internal static Harmony HarmonyInstance { get; private set; }
-	/// <summary>Registry of world, prefab and shutdown teardown callbacks.</summary>
+
+	/// <summary>Registry of world, prefab, and shutdown teardown callbacks.</summary>
 	internal static ModLifecycle Lifecycle { get; } = new();
 
 	/// <summary>
@@ -65,6 +67,7 @@ public sealed class MoreLargeConsolesPlugin : BaseUnityPlugin {
 
 			Lifecycle.Clear();
 			Lifecycle.OnPrefabsLoaded(ConsolePrefabBuilder.RegisterAll);
+			Lifecycle.OnAfterLoadDataFiles(ConsolePrefabBuilder.RegisterAll);
 			Lifecycle.OnBeforePopulateInputPrefabs(ConsolePrefabBuilder.RegisterAll);
 			Lifecycle.OnBeforeStationpediaInitialize(ConsolePrefabBuilder.RegisterAll);
 			Lifecycle.OnClearPrefabs(ConsolePrefabBuilder.Reset);
@@ -75,8 +78,6 @@ public sealed class MoreLargeConsolesPlugin : BaseUnityPlugin {
 			HarmonyInstance = new Harmony(PluginGuid);
 			HarmonyInstance.PatchAll();
 			Lifecycle.Patch(HarmonyInstance, ex => Log?.LogError($"Error during lifecycle callback: {ex}"));
-
-			ConsolePrefabBuilder.RegisterAll();
 		} catch (Exception ex) {
 			Log.LogError($"Error during Awake: {ex}");
 		}

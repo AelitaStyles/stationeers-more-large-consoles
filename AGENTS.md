@@ -9,9 +9,10 @@
 - `Assets/Build/` (`.glb.gz`/`.glb`, `.dds.gz`/`.dds`/`.png`, `.wav`) embeds automatically as `MoreLargeConsoles.Assets.<RelativePath>` when present and loads via `EmbeddedAssetPack`; `Assets/` (except `Assets/README.md`) is gitignored.
 
 ## Architecture & Invariants
-- `ConsolePrefabBuilder` clones `StructureConsole` into `StructureConsole1x2` and `StructureConsole2x1`, swaps meshes from `ConsoleAssets`, sets `SmallGrid` bounds (`CachePrefabBounds()`), adds face power connections via `PrefabRegistryHelper.AddFaceConnection`, and binds `Glass` onto BuildState 1.
+- `ConsolePrefabBuilder` clones `StructureConsole` into `StructureConsole1x2` and `StructureConsole2x1` (on both clients and headless servers), swaps client meshes from `ConsoleAssets`, commits deterministic `Bounds`, `SurfaceArea`, and `SmallGrid` `GridBounds` after `Prefab.RegisterExisting` (`FinaliseGridBounds`) so client and headless server footprints match exactly, refreshes interactable bounds (`RefreshInteractableBounds`), rebinds power/data `OpenEnds` via `PrefabRegistryHelper.RebindOpenEnd`, and binds `Glass` onto BuildState 1.
+- `ConsoleScreenPatches` postfixes `Console.OnRegistered` so rectangular 1x2 and 2x1 `ComputerScreen` canvases swap X/Y `sizeDelta` when vanilla `FaceMount` upright-rotation turns them ±90° on a wall.
 - Keep root `BoxCollider` `max.z` behind `BoxColliderSlot1Trigger` so circuitboard slot raycasts are not occluded.
-- `LargeConsoleCompat` merges 1x2/2x1 with optional `ItemKitLargeConsole` per `MoreLargeConsolesConfig.KitMergeMode` and retries across prefab init hooks (`InputPrefabs.PopulateList`, `Stationpedia.Initialize`) to tolerate load order.
-- `BadSignalOverlay` attaches to `StructureConsole1x2` and `StructureConsole2x1` and renders a bouncing `BAD SIGNAL` / `NO SIGNAL` box when a non-UIKit board is inserted. Guard all visuals/UI with `GameManager.IsBatchMode`.
+- `LargeConsoleCompat` and `KitRetirementPatches` merge 1x2/2x1 with optional `ItemKitLargeConsole` per `MoreLargeConsolesConfig.KitMergeMode`, suppress the retired kit from fabricators and Creative Spawn Menu, and retry across prefab/data init hooks (`AfterLoadDataFiles`, `InputPrefabs.PopulateList`, `Stationpedia.Initialize`) to tolerate load order on both clients and headless servers.
+- `BadSignalOverlay` attaches to `StructureConsole1x2` and `StructureConsole2x1` on clients and renders a bouncing `BAD SIGNAL` box when a non-UIKit board is inserted. Guard all visuals/UI with `PrefabRegistryHelper.IsHeadless`.
 - Reset static caches in `Prefab.Clear` and per-session state in `WorldManager.ClearWorld`.
 - Style: tabs, file-scoped namespaces, MIT header on `.cs` files, British English in comments and UI.

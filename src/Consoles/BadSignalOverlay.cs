@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: MIT
 
 using System.Collections.Generic;
-using Assets.Scripts;
 using Assets.Scripts.Objects.Items;
 using Stationeers.ModKit;
+using Stationeers.PrefabKit;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -32,7 +32,7 @@ internal sealed class BadSignalOverlay : MonoBehaviour {
 	private static readonly Color OsdFillColor = new(0.08f, 0.16f, 0.34f, 1f);
 	private static readonly Color OsdTitleColor = new(0.95f, 0.97f, 1f, 1f);
 
-	private static readonly List<MonoBehaviour> s_behaviourBuffer = new();
+	private static readonly List<MonoBehaviour> BehaviourBuffer = new();
 
 	private ConsoleStructure _console;
 	private Motherboard _lastBoard;
@@ -48,7 +48,7 @@ internal sealed class BadSignalOverlay : MonoBehaviour {
 
 	/// <summary>Caches the parent console component and disables updates on headless servers.</summary>
 	private void Awake() {
-		if (GameManager.IsBatchMode) {
+		if (PrefabRegistryHelper.IsHeadless) {
 			enabled = false;
 			return;
 		}
@@ -65,13 +65,14 @@ internal sealed class BadSignalOverlay : MonoBehaviour {
 
 	/// <summary>Toggles the overlay based on inserted motherboard support and animates the OSD while visible.</summary>
 	private void Update() {
-		if (GameManager.IsBatchMode || _console == null) {
+		if (PrefabRegistryHelper.IsHeadless || _console == null) {
 			return;
 		}
 
 		Motherboard board = _console.CurrentMotherboard;
 		if (!_console.ShowComputerScreen || board == null) {
 			_lastBoard = null;
+			_lastBoardSupported = false;
 			SetOverlayActive(false);
 			return;
 		}
@@ -192,6 +193,9 @@ internal sealed class BadSignalOverlay : MonoBehaviour {
 
 		RectTransform rootRt = _overlayRoot.GetComponent<RectTransform>();
 		StretchRect(rootRt, 0f, 0f, 0f, 0f);
+		// Position slightly in front of Computer.ZOffset() (-2f) so the backdrop occludes the
+		// unsupported board in WorldSpace depth and intercepts GraphicRaycaster clicks cleanly.
+		rootRt.anchoredPosition3D = new Vector3(0f, 0f, _console.ZOffset() - 0.5f);
 
 		Image bg = _overlayRoot.GetComponent<Image>();
 		bg.color = BackdropColor;
@@ -278,18 +282,18 @@ internal sealed class BadSignalOverlay : MonoBehaviour {
 
 	/// <summary>Returns <c>true</c> if any behaviour under <paramref name="root"/> is a <c>ScreenViewportScaler</c>.</summary>
 	private static bool ContainsScaler(GameObject root) {
-		s_behaviourBuffer.Clear();
+		BehaviourBuffer.Clear();
 		try {
-			root.GetComponentsInChildren(includeInactive: true, s_behaviourBuffer);
-			for (int i = 0; i < s_behaviourBuffer.Count; i++) {
-				MonoBehaviour mb = s_behaviourBuffer[i];
+			root.GetComponentsInChildren(includeInactive: true, BehaviourBuffer);
+			for (int i = 0; i < BehaviourBuffer.Count; i++) {
+				MonoBehaviour mb = BehaviourBuffer[i];
 				if (mb != null && mb.GetType().Name == ScalerTypeName) {
 					return true;
 				}
 			}
 			return false;
 		} finally {
-			s_behaviourBuffer.Clear();
+			BehaviourBuffer.Clear();
 		}
 	}
 }

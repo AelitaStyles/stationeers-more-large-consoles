@@ -3,22 +3,20 @@
 
 using System;
 using Assets.Scripts;
-using Assets.Scripts.UI;
 using Assets.Scripts.UI.ImGuiUi;
 using Assets.Scripts.Util;
 using HarmonyLib;
 using MoreLargeConsoles.Compat;
-using MoreLargeConsoles.Prefabs;
 using Stationeers.PrefabKit;
 
 namespace MoreLargeConsoles.Patches;
 
 /// <summary>
-/// Hooks fabricator UI, recipe generation, Creative Spawn Menu, and Stationpedia initialisation so Console
-/// variants are always registered in time and retired merged kits stay hidden regardless of load order.
+/// Hooks fabricator recipe generation and the Creative Spawn Menu so retired merged
+/// <c>ItemKitLargeConsole</c> kits stay hidden regardless of mod load order.
 /// </summary>
 [HarmonyPatch]
-internal static class PrefabPatches {
+internal static class KitRetirementPatches {
 	/// <summary>Strips the retired <c>ItemKitLargeConsole</c> recipe before a fabricator rebuilds its recipe list.</summary>
 	[HarmonyPrefix]
 	[HarmonyPatch(typeof(DynamicThingRecipeComparable), nameof(DynamicThingRecipeComparable.GenerateRecipieList))]
