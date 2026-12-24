@@ -32,7 +32,7 @@ public static class ConsolePrefabBuilder {
 	private static readonly ConsoleVariantSpec Console1x2Spec = new(
 		Console1x2Name,
 		"Console 1x2",
-		"Widescreen 1x2 console housing for wide displays, transit maps, and split-screen kiosks. Accepts compatible circuitboards.",
+		"Wide 1x2 console housing suited to transit maps and split-screen displays. Requires a compatible circuitboard.",
 		"Console1x2",
 		"Glass1x2",
 		minExtension: new Vector3(-0.50f, 0f, 0f),
@@ -42,7 +42,7 @@ public static class ConsolePrefabBuilder {
 	private static readonly ConsoleVariantSpec Console2x1Spec = new(
 		Console2x1Name,
 		"Console 2x1",
-		"Tall 2x1 portrait console housing for arrival boards, directories, and vertical readouts. Accepts compatible circuitboards.",
+		"Tall 2x1 console housing for portrait arrival boards and station directories. Requires a compatible circuitboard.",
 		"Console2x1",
 		"Glass2x1",
 		minExtension: Vector3.zero,
