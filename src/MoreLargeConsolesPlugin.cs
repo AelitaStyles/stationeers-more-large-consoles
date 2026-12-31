@@ -2,12 +2,13 @@
 // SPDX-License-Identifier: MIT
 
 using System;
+using Assets.Scripts.Networking;
 using BepInEx;
 using BepInEx.Logging;
 using HarmonyLib;
 using LaunchPadBooster;
 using LaunchPadBooster.Networking;
-using MoreLargeConsoles.Config;
+using MoreLargeConsoles.Core;
 using MoreLargeConsoles.Prefabs;
 using Stationeers.ModKit;
 using Stationeers.PrefabKit;
@@ -64,12 +65,14 @@ public sealed class MoreLargeConsolesPlugin : BaseUnityPlugin {
 			BoosterMod = new Mod(PluginGuid, PluginVersion);
 			BoosterMod.Networking.Required = true;
 			BoosterMod.Networking.VersionValidator = VersionValidators.SameMinor(BoosterMod);
+			BoosterMod.Networking.JoinValidator = new MoreLargeConsolesJoinValidator();
 
 			Lifecycle.Clear();
 			Lifecycle.OnPrefabsLoaded(ConsolePrefabBuilder.RegisterAll);
 			Lifecycle.OnAfterLoadDataFiles(ConsolePrefabBuilder.RegisterAll);
 			Lifecycle.OnBeforePopulateInputPrefabs(ConsolePrefabBuilder.RegisterAll);
 			Lifecycle.OnBeforeStationpediaInitialize(ConsolePrefabBuilder.RegisterAll);
+			Lifecycle.OnGenerateRecipeList(Patches.KitRetirementPatches.HandleGenerateRecipeList);
 			Lifecycle.OnClearPrefabs(ConsolePrefabBuilder.Reset);
 			Lifecycle.OnShutdown(ConsolePrefabBuilder.Reset);
 			Lifecycle.OnShutdown(PrefabLocalization.Reset);
@@ -92,5 +95,24 @@ public sealed class MoreLargeConsolesPlugin : BaseUnityPlugin {
 		Lifecycle.Clear();
 		HarmonyInstance?.UnpatchSelf();
 		HarmonyInstance = null;
+	}
+}
+
+/// <summary>Validates restart-required <see cref="MoreLargeConsolesConfig.KitMergeMode"/> parity on multiplayer join.</summary>
+internal sealed class MoreLargeConsolesJoinValidator : IJoinValidator {
+	/// <inheritdoc />
+	public void SerializeJoinValidate(RocketBinaryWriter writer) =>
+		writer.WriteInt32((int)MoreLargeConsolesConfig.KitMergeMode);
+
+	/// <inheritdoc />
+	public bool ProcessJoinValidate(RocketBinaryReader reader, out string error) {
+		LargeConsoleKitMergeMode clientMode = (LargeConsoleKitMergeMode)reader.ReadInt32();
+		LargeConsoleKitMergeMode hostMode = MoreLargeConsolesConfig.KitMergeMode;
+		if (clientMode != hostMode) {
+			error = $"More Large Consoles config mismatch: LargeConsoleKitMergeMode (host: {hostMode}, yours: {clientMode}). Update your config and restart to match the server.";
+			return false;
+		}
+		error = null;
+		return true;
 	}
 }

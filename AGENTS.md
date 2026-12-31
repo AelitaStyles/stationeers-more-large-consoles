@@ -13,6 +13,6 @@
 - `ConsoleScreenPatches` postfixes `Console.OnRegistered` so rectangular 1x2 and 2x1 `ComputerScreen` canvases swap X/Y `sizeDelta` when vanilla `FaceMount` upright-rotation turns them ±90° on a wall.
 - Keep root `BoxCollider` `max.z` behind `BoxColliderSlot1Trigger` so circuitboard slot raycasts are not occluded.
 - `LargeConsoleCompat` and `KitRetirementPatches` merge 1x2/2x1 with optional `ItemKitLargeConsole` per `MoreLargeConsolesConfig.KitMergeMode`, suppress the retired kit from fabricators and Creative Spawn Menu, and retry across prefab/data init hooks (`AfterLoadDataFiles`, `InputPrefabs.PopulateList`, `Stationpedia.Initialize`) to tolerate load order on both clients and headless servers.
-- `BadSignalOverlay` attaches to `StructureConsole1x2` and `StructureConsole2x1` on clients and renders a bouncing `BAD SIGNAL` box when a non-UIKit board is inserted. Guard all visuals/UI with `PrefabRegistryHelper.IsHeadless`.
+- `BadSignalOverlay` attaches to `StructureConsole1x2` and `StructureConsole2x1` on clients and renders a bouncing `BAD SIGNAL` box when an unadapted fixed-layout 1x1 board is inserted (respecting UIKit's `ScreenViewportScaler` and responsive third-party circuitboards). Guard all visuals/UI with `PrefabRegistryHelper.IsHeadless`.
 - Reset static caches in `Prefab.Clear` and per-session state in `WorldManager.ClearWorld`.
 - Style: tabs, file-scoped namespaces, MIT header on `.cs` files, British English in comments and UI.

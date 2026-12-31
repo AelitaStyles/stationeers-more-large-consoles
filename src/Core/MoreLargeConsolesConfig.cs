@@ -2,8 +2,9 @@
 // SPDX-License-Identifier: MIT
 
 using BepInEx.Configuration;
+using Stationeers.ModKit;
 
-namespace MoreLargeConsoles.Config;
+namespace MoreLargeConsoles.Core;
 
 /// <summary>
 /// Controls how More Large Consoles (1x2, 2x1) and the optional Large Consoles mod (2x2, 3x3)
@@ -31,7 +32,7 @@ internal static class MoreLargeConsolesConfig {
 	/// Active kit merge mode when the optional Large Consoles mod is installed.
 	/// </summary>
 	public static LargeConsoleKitMergeMode KitMergeMode =>
-		_kitMergeMode != null ? _kitMergeMode.Value : LargeConsoleKitMergeMode.MergeIntoConsoleKit;
+		ConfigHelper.Read(_kitMergeMode, fallback: LargeConsoleKitMergeMode.MergeIntoConsoleKit);
 
 	/// <summary>
 	/// Binds all configuration entries to <paramref name="config"/>.

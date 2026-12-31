@@ -3,7 +3,7 @@
 
 using Assets.Scripts.Objects;
 using Assets.Scripts.Objects.Electrical;
-using MoreLargeConsoles.Config;
+using MoreLargeConsoles.Core;
 using Stationeers.PrefabKit;
 using ConsoleStructure = Assets.Scripts.Objects.Electrical.Console;
 

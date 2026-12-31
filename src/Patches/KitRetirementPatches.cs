@@ -18,11 +18,9 @@ namespace MoreLargeConsoles.Patches;
 [HarmonyPatch]
 internal static class KitRetirementPatches {
 	/// <summary>Strips the retired <c>ItemKitLargeConsole</c> recipe before a fabricator rebuilds its recipe list.</summary>
-	[HarmonyPrefix]
-	[HarmonyPatch(typeof(DynamicThingRecipeComparable), nameof(DynamicThingRecipeComparable.GenerateRecipieList))]
-	private static void GenerateRecipieListPrefix(DynamicThingRecipeComparable __instance) {
+	internal static void HandleGenerateRecipeList(DynamicThingRecipeComparable target) {
 		if (LargeConsoleCompat.ShouldSuppressLargeKit) {
-			PrefabKitRetirer.StripRecipeFromComparable(__instance, LargeConsoleCompat.KitLargeConsoleName);
+			PrefabKitRetirer.StripRecipeFromComparable(target, LargeConsoleCompat.KitLargeConsoleName);
 		}
 	}
 

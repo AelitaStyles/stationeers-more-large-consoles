@@ -6,39 +6,54 @@
 	<ModID />
 	<Name>More Large Consoles</Name>
 	<Author>Snowy</Author>
-	<Version>1.1.2</Version>
+	<Version>1.2.0</Version>
 	<Description>[h1]More Large Consoles[/h1]
 
 		Adds 1x2 (wide) and 2x1 (tall) consoles to Stationeers. Inspired by WIKUS's [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3408132778]Large Consoles[/url] mod; I wanted 1x2 and 2x1 sizes for [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3847450807]Signage[/url], so I built this to extend on their work.
 
 		[h2]Features[/h2]
 		[list]
-		[*][b]Console 1x2 &amp; Console 2x1:[/b] Wide and tall console variants built from the standard Kit (Console). Paintable like regular consoles.
-		[*][b]Signage:[/b] Works with all [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3847450807]Signage[/url] circuitboards (Sign, Picture, Infopoint, Local Map, Transit Map, Train Timetable).
+		[*][b]Console 1x2 &amp; Console 2x1:[/b] Wide and tall console variants built from the standard Kit (Console), paintable like regular consoles.
+		[*][b]Custom-Size Circuitboards:[/b] Built for circuitboards that support wider and taller screens. Vanilla 1x1 circuitboards show a BAD SIGNAL screen unless paired with a mod that updates them (such as [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3856485820]Delightful Diegetics[/url]).
 		[/list]
-
-		[h2]Compatibility[/h2]
-		Requires modded circuitboards built for custom screen sizes; vanilla circuitboards are not supported unless you use a mod that updates them (such as [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3856485820]Delightful Diegetics[/url]).
 
 		[h2]Optional Mod Support[/h2]
 		[list]
 		[*][b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3408132778]Large Consoles[/url][/b] (by WIKUS): By default, merges the 2x2 and 3x3 consoles into Kit (Console) alongside 1x2 and 2x1. Can be switched in the config to put 1x2 and 2x1 into Kit (Large Console) instead.
-		[*][b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3847450807]Signage[/url]:[/b] All Signage circuitboards fill the wider and taller screens cleanly.
+		[*][b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3847450807]Signage[/url]:[/b] All Signage circuitboards (Sign, Picture, Infopoint, Local Map, Transit Map, Train Timetable) fill the wider and taller screens cleanly.
 		[*][b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3856485820]Delightful Diegetics[/url]:[/b] Updates vanilla circuitboards to work on 1x2 and 2x1 consoles.
 		[/list]
 
 		[h2]Configuration[/h2]
-		Kit merge behaviour with Large Consoles can be changed in StationeersLaunchPad's mod config menu (restart required).
+		Kit merge behaviour with Large Consoles can be adjusted in StationeersLaunchPad's mod config menu (restart required).
 
 		[h2]Requirements[/h2]
 		Requires [url=https://github.com/StationeersLaunchPad/StationeersLaunchPad]StationeersLaunchPad[/url] (and BepInEx). Subscribing on Steam alone will not load this mod.
 
 		[h2]Bug Reports &amp; Contributions[/h2]
-		Source code, bug reports, and pull requests are welcome on [url=https://github.com/AelitaStyles/stationeers-more-large-consoles]GitHub[/url].
+		Source, bug reports, and pull requests live on [url=https://github.com/AelitaStyles/stationeers-more-large-consoles]GitHub[/url].
 
 		[b]AI Disclosure:[/b] Designed and tested by me with human-made assets; AI is only used for C# coding assistance and every line is reviewed. If it breaks, yell at me and I'll fix it.
 	</Description>
 	<ChangeLog>
+		[h3]Version 1.2.0:[/h3]
+		[list]
+		[*]Fixed third-party responsive circuitboards falsely showing the BAD SIGNAL overlay on 1x2 and 2x1 consoles
+		[*]Minor backend updates
+		[/list]
+
+		[h3]Version 1.1.2:[/h3]
+		[list]
+		[*]Refined Stationpedia descriptions for Console 1x2 and Console 2x1
+		[/list]
+
+		[h3]Version 1.1.1:[/h3]
+		[list]
+		[*]Added Stationpedia descriptions for Console 1x2 and Console 2x1
+		[*]Fixed rectangular 1x2 and 2x1 console screens when mounted sideways on walls
+		[*]Improved dedicated server placement and Large Consoles kit-merge compatibility
+		[/list]
+
 		[h3]Version 1.1.0:[/h3]
 		[list]
 		[*]Minor backend changes
